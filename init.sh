@@ -935,8 +935,41 @@ function do_netconsole()
 	modprobe netconsole netconsole="@/,@$(getprop dhcp.eth0.gateway)/"
 }
 
+# Red and blue are swapped on some virtual GPUs without 3D acceleration.
+# "Color inversion" swaps them back. Turn it on for these GPUs, unless the
+# user has changed the setting.
+function init_color_swap()
+{
+	local swap=0 current last
+
+	case "$GPU" in
+		*virtio_gpu|*virtio-pci)
+			# The first feature bit is VIRTIO_GPU_F_VIRGL (3D). Colors are correct with it.
+			grep -q '^0' /sys/bus/virtio/drivers/virtio_gpu/virtio*/features && swap=1
+			;;
+		*bochs-drm|*qxl)
+			swap=1
+			;;
+	esac
+
+	current=$(settings get secure accessibility_display_inversion_enabled)
+	last=$(getprop persist.bliss.auto_color_swap)
+
+	if [ "$current" == "null" ]; then
+		# Never set, and nothing to do
+		[ "$swap" == "0" ] && return
+	elif [ "$current" != "$last" ]; then
+		# Set by the user
+		return
+	fi
+
+	[ "$current" != "$swap" ] && settings put secure accessibility_display_inversion_enabled $swap
+	set_property persist.bliss.auto_color_swap $swap
+}
+
 function do_bootcomplete()
 {
+	init_color_swap
 	hciconfig | grep -q hci || pm disable com.android.bluetooth
 
 	init_cpu_governor
