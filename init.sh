@@ -937,8 +937,6 @@ function do_netconsole()
 
 function do_bootcomplete()
 {
-	hciconfig | grep -q hci || pm disable com.android.bluetooth
-
 	init_cpu_governor
 
 	[ -z "$(getprop persist.sys.root_access)" ] && setprop persist.sys.root_access 3
@@ -948,9 +946,6 @@ function do_bootcomplete()
 	case "$PRODUCT" in
 		Surface*Go)
 			echo on > /sys/devices/pci0000:00/0000:00:15.1/i2c_designware.1/power/control
-			;;
-		VMware*)
-			pm disable com.android.bluetooth
 			;;
 		X80*Power)
 			export POWER_NONBOOT_CPU_OFF=${POWER_NONBOOT_CPU_OFF:-1}
