@@ -178,13 +178,6 @@ service zram_setup /vendor/bin/sh /vendor/etc/init.zram.sh
     disabled
     oneshot
 
-service color_swap /system/bin/sh /system/etc/init.sh colorswap
-    user root
-    group root
-    disabled
-    oneshot
-    seclabel u:r:init:s0
-
 on property:system_init.startsurfaceflinger=0
     # disable cursor blinking
     write /dev/tty0 "[?17;0;0c"
@@ -193,7 +186,6 @@ on property:system_init.startsurfaceflinger=0
 
 on property:sys.boot_completed=1
     start zram_setup
-    start color_swap
     write /proc/sys/kernel/ctrl-alt-del 0
     exec u:r:init:s0 -- /system/bin/logwrapper /system/bin/sh /system/etc/init.sh bootcomplete
 

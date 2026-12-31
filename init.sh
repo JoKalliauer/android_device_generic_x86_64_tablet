@@ -965,20 +965,11 @@ function init_color_swap()
 
 	[ "$current" != "$swap" ] && settings put secure accessibility_display_inversion_enabled $swap
 	set_property persist.bliss.auto_color_swap $swap
-
-	# SystemUI clears this setting once, 5 seconds after its very first start.
-	# Set it again if that happens.
-	if [ -z "$last" ]; then
-		for attempt in $(seq 1 6); do
-			sleep 5
-			[ "$(settings get secure accessibility_display_inversion_enabled)" == "null" ] &&
-				settings put secure accessibility_display_inversion_enabled $swap
-		done
-	fi
 }
 
 function do_bootcomplete()
 {
+	init_color_swap
 	hciconfig | grep -q hci || pm disable com.android.bluetooth
 
 	init_cpu_governor
@@ -1153,9 +1144,6 @@ case "$1" in
 		;;
 	bootcomplete)
 		do_bootcomplete
-		;;
-	colorswap)
-		init_color_swap
 		;;
 	kmsg)
 		dmesg -w > /data/kmsg.txt
